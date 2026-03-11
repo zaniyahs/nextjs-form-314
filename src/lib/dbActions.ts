@@ -1,6 +1,6 @@
 'use server';
 
-import { Hobby, Level, Major } from '@prisma/client';
+import { Hobby, Instructor, Level, Major } from '@prisma/client';
 import { ICreateStudentForm } from '@/lib/validationSchemas';
 import { prisma } from '@/lib/prisma';
 
@@ -14,20 +14,25 @@ export const upsertStudent = async (studentFormData: ICreateStudentForm) => {
     hobbies: studentFormData.hobbies as Hobby[],
     name: studentFormData.name,
     major: studentFormData.major as Major,
+    instructor: studentFormData.instructor as Instructor,
   };
+
   const enrollmentData = {
     email: studentFormData.email,
     enrolled: studentFormData.enrolled!,
   };
+
   const student = await prisma.studentData.upsert({
     where: { email: studentFormData.email },
     update: studentData,
     create: studentData,
   });
+
   const enrollment = await prisma.enrollmentData.upsert({
     where: { email: enrollmentData.email },
     update: enrollmentData,
     create: enrollmentData,
   });
+
   return { student, enrollment };
 };

@@ -6,6 +6,7 @@ import {
   hobbyKeys,
   levelKeys,
   majorKeys,
+  instructorKeys,
   gpaValues,
 } from '@/lib/validationSchemas';
 import { Button, ButtonGroup, Card, Col, Container, Form, Row } from 'react-bootstrap';
@@ -16,7 +17,7 @@ import { upsertStudent } from '@/lib/dbActions';
 import swal from 'sweetalert';
 
 const EditStudentForm = ({ student }: { student: ICreateStudentForm }) => {
-  console.log('EditStudentForm: ', student.email, student); // Show client-side email.
+  console.log('EditStudentForm: ', student.email, student);
   const formPadding = 'py-1';
 
   const {
@@ -34,8 +35,13 @@ const EditStudentForm = ({ student }: { student: ICreateStudentForm }) => {
   if (!watchMajor) {
     watchMajor = student.major;
   }
+
+  let watchInstructor = watch('instructor');
+  if (!watchInstructor) {
+    watchInstructor = student.instructor;
+  }
+
   const enrolledDateString = student.enrolled?.toISOString().split('T')[0];
-  // console.log('EditStudentForm: ', enrolledDateString);
 
   const onSubmit = async (data: {
     email: string;
@@ -43,6 +49,7 @@ const EditStudentForm = ({ student }: { student: ICreateStudentForm }) => {
     level: string;
     gpa: number;
     major?: string | undefined;
+    instructor?: string | undefined;
     name: string;
     hobbies?: (string | undefined)[] | undefined;
     enrolled?: Date | undefined;
@@ -108,11 +115,7 @@ const EditStudentForm = ({ student }: { student: ICreateStudentForm }) => {
                     className={`form-control ${errors.level ? 'is-invalid' : ''}`}
                   >
                     {levelKeys.map((level) => (
-                      <option
-                        key={level}
-                        value={level}
-                        // selected={student.level === level}
-                      >
+                      <option key={level} value={level}>
                         {level}
                       </option>
                     ))}
@@ -129,11 +132,7 @@ const EditStudentForm = ({ student }: { student: ICreateStudentForm }) => {
                   </Form.Label>
                   <Form.Select {...register('gpa')} defaultValue={student.gpa}>
                     {gpaValues.map((gpa, index) => (
-                      <option
-                        key={gpa}
-                        value={index}
-                        // selected={student.gpa === index}
-                      >
+                      <option key={gpa} value={index}>
                         {gpa}
                       </option>
                     ))}
@@ -203,6 +202,31 @@ const EditStudentForm = ({ student }: { student: ICreateStudentForm }) => {
                 </ButtonGroup>
                 <div className="invalid-feedback">{errors.major?.message}</div>
                 <Form.Text>What is your major?</Form.Text>
+              </Form.Group>
+            </Row>
+            <Row className={formPadding}>
+              <Form.Group controlId="formInstructor">
+                <Form.Label>
+                  Software Engineering Instructor
+                  <Form.Text style={{ color: 'red' }}>*</Form.Text>
+                  &nbsp;
+                </Form.Label>
+                <ButtonGroup className={`form-control ${errors.instructor ? 'is-invalid' : ''}`}>
+                  {instructorKeys.map((instructor) => (
+                    <Form.Check
+                      key={instructor}
+                      inline
+                      type="radio"
+                      label={instructor}
+                      id={`edit-${instructor}`}
+                      defaultValue={instructor}
+                      checked={watchInstructor === instructor}
+                      {...register('instructor')}
+                    />
+                  ))}
+                </ButtonGroup>
+                <div className="invalid-feedback">{errors.instructor?.message}</div>
+                <Form.Text>Who is your instructor?</Form.Text>
               </Form.Group>
             </Row>
             <Button variant="primary" type="submit">
